@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Generate Report - Case Manager{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Generate Report</h2>
+    
+    <form method="POST" action="/generate-report">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="upload_ids" value="{{ upload_ids }}">
+        
+        <div class="form-group">
+            <label for="format">Report Format:</label>
+            <select id="format" name="format" required>
+                <option value="docx">Word Document (.docx)</option>
+                {% if weasyprint_available %}
+                <option value="pdf">PDF Document (.pdf)</option>
+                {% else %}
+                <option value="pdf" disabled>PDF Document (.pdf) - Requires system dependencies</option>
+                {% endif %}
+            </select>
+            {% if not weasyprint_available %}
+            <small style="color: #e74c3c; display: block; margin-top: 0.5rem;">
+                PDF generation requires additional system libraries. Use DOCX format instead.
+            </small>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label for="orientation">Page Orientation:</label>
+            <select id="orientation" name="orientation" required>
+                <option value="landscape" selected>Landscape</option>
+                <option value="portrait">Portrait</option>
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label>
+                <input type="checkbox" name="include_metadata" value="true" checked>
+                Include case metadata (Judge, Division, Courtroom)
+            </label>
+        </div>
+        
+        <button type="submit">Generate Report</button>
+    </form>
+</div>
+
+<div class="card">
+    <h3>Report Preview</h3>
+    <p>Your report will include:</p>
+    <ul>
+        <li>{{ case_count }} cases</li>
+        <li>{{ hearing_count }} total hearings</li>
+        <li>Table of Contents with bookmarks</li>
+        <li>Times New Roman 10pt font throughout</li>
+        <li>Hearing tiles with no page breaks</li>
+        <li>Notes area for handwriting</li>
+    </ul>
+</div>
+{% endblock %}

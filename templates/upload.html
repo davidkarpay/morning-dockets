@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}Upload CSV - Case Manager{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Upload CSV Files</h2>
+    
+    <form id="upload-form" method="POST" action="/upload" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        
+        <div class="form-group">
+            <div class="file-upload">
+                <input type="file" id="csv-files" name="files" multiple accept=".csv" required>
+                <label for="csv-files" class="file-upload-label">
+                    <span id="file-label">Click to select CSV files or drag and drop</span>
+                </label>
+            </div>
+        </div>
+        
+        <div id="file-list" style="margin: 1rem 0;"></div>
+        
+        <button type="submit">Upload Files</button>
+    </form>
+</div>
+
+<div id="preview-section" style="display: none;">
+    <div class="card">
+        <h3>Preview Data</h3>
+        <div id="preview-content"></div>
+        
+        <div style="margin-top: 2rem;">
+            <h4>Column Mapping</h4>
+            <p>Review and adjust column mappings if needed:</p>
+            <div id="mapping-form"></div>
+            
+            <button onclick="proceedToGenerate()" class="btn">Proceed to Generate Report</button>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('csv-files').addEventListener('change', function(e) {
+    const files = e.target.files;
+    const fileList = document.getElementById('file-list');
+    const label = document.getElementById('file-label');
+    
+    if (files.length > 0) {
+        label.textContent = `${files.length} file(s) selected`;
+        fileList.innerHTML = '<h4>Selected Files:</h4><ul>' + 
+            Array.from(files).map(f => `<li>${f.name} (${(f.size/1024).toFixed(2)} KB)</li>`).join('') + 
+            '</ul>';
+    }
+});
+
+document.getElementById('upload-form').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    
+    try {
+        const response = await fetch('/upload', {
+            method: 'POST',
+            body: formData
+        });
+        
+        if (response.ok) {
+            const data = await response.json();
+            showPreview(data);
+        } else {
+            const error = await response.json();
+            alert('Upload failed: ' + error.detail);
+        }
+    } catch (error) {
+        alert('Upload failed: ' + error.message);
+    }
+});
+
+function showPreview(data) {
+    document.getElementById('preview-section').style.display = 'block';
+    document.getElementById('preview-content').innerHTML = `
+        <p>Successfully parsed ${data.row_count} rows from ${data.file_count} file(s)</p>
+        <p>Found ${data.case_count} unique cases with ${data.hearing_count} hearings</p>
+        
+        <h4>Sample Data (First 20 rows):</h4>
+        <div style="overflow-x: auto;">
+            <table>
+                <thead>
+                    <tr>
+                        ${data.columns.map(col => `<th>${col}</th>`).join('')}
+                    </tr>
+                </thead>
+                <tbody>
+                    ${data.preview_rows.map(row => 
+                        `<tr>${data.columns.map(col => `<td>${row[col] || ''}</td>`).join('')}</tr>`
+                    ).join('')}
+                </tbody>
+            </table>
+        </div>
+    `;
+    
+    // Store upload IDs for report generation
+    window.uploadIds = data.upload_ids;
+}
+
+async function proceedToGenerate() {
+    window.location.href = `/generate-report?uploads=${window.uploadIds.join(',')}`;
+}
+</script>
+{% endblock %}

@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Case Manager{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Welcome, {{ current_user.email }}!</h2>
+    <p>Manage your case reports efficiently.</p>
+</div>
+
+<div class="card">
+    <h3>Quick Actions</h3>
+    <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+        <a href="/upload" class="btn">Upload CSV Files</a>
+        <a href="/reports" class="btn btn-secondary">View Reports</a>
+        <a href="/settings" class="btn btn-secondary">Settings</a>
+    </div>
+</div>
+
+{% if recent_uploads %}
+<div class="card">
+    <h3>Recent Uploads</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Filename</th>
+                <th>Uploaded</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for upload in recent_uploads %}
+            <tr>
+                <td>{{ upload.filename }}</td>
+                <td>{{ upload.uploaded_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                <td>{{ "Processed" if upload.processed else "Pending" }}</td>
+                <td>
+                    <a href="/preview/{{ upload.id }}" class="btn btn-secondary" style="padding: 0.25rem 0.5rem; font-size: 0.9rem;">Preview</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+{% if recent_reports %}
+<div class="card">
+    <h3>Recent Reports</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Created</th>
+                <th>Format</th>
+                <th>Orientation</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for report in recent_reports %}
+            <tr>
+                <td>{{ report.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                <td>{{ report.format.upper() }}</td>
+                <td>{{ report.orientation.title() }}</td>
+                <td>
+                    <a href="/download/{{ report.id }}" class="btn" style="padding: 0.25rem 0.5rem; font-size: 0.9rem;">Download</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+{% endblock %}

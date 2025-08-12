@@ -1,0 +1,20 @@
+{
+  "case_number": ["Case Number"],
+  "defendant_name": ["Name", "Defendant Name", "Client Name"],
+  "state_attorney": ["State Attorney", "Assistant State Attorney", "ASA"],
+  "public_defender": ["Public Defender", "PD"],
+  "defense_attorney": ["Defense Attorney", "Private Attorney"],
+  "court_date": ["Court Date", "Hearing Date"],
+  "court_event_type": ["Court Event Type", "Event Type"],
+  "statute_description": ["Statute Description", "Charges Description"],
+  "statute_number": ["Statute #", "Statute Number"],
+  "offense_date": ["Offense Date"],
+  "speedy": ["Speedy", "Speedy Trial"],
+  "jail_cell": ["Jail Cell", "Cell Location"],
+  "offender_number": ["Jail/Ofen #", "Offender #", "Offender Number"],
+  "division": ["Division"],
+  "judge": ["Judge"],
+  "courtroom": ["Courtroom"],
+  "dob": ["DOB", "Date of Birth"],
+  "status": ["Status", "Case Status"]
+}

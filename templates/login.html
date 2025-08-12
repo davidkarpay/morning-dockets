@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Login - Case Manager{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 400px; margin: 0 auto;">
+    <h2>Login</h2>
+    
+    <form method="POST" action="/login">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        
+        <div class="form-group">
+            <label for="email">Email:</label>
+            <input type="email" id="email" name="email" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="password">Password:</label>
+            <input type="password" id="password" name="password" required>
+        </div>
+        
+        <button type="submit">Login</button>
+        
+        <p style="margin-top: 1rem;">
+            Don't have an account? <a href="/signup">Sign up</a>
+        </p>
+    </form>
+</div>
+{% endblock %}
